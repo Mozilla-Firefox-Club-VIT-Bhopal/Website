@@ -18,7 +18,7 @@ function LightboxImage({ src, alt, shown }: { src: string; alt: string; shown: b
         <div className="relative max-w-full" onClick={(e) => e.stopPropagation()}>
             <img ref={ref} src={src} alt={alt} width={1280} height={960}
                 onLoad={() => setStatus('ready')} onError={() => setStatus('error')}
-                className="max-h-[75vh] max-w-full rounded-md object-contain transition-[transform,opacity] duration-400 ease-out-soft motion-reduce:transition-none"
+                className="max-h-[75vh] max-w-full animate-lb-pop rounded-md object-contain transition-[transform,opacity] duration-400 ease-out-soft motion-reduce:animate-none motion-reduce:transition-none"
                 style={{ transform: shown ? 'scale(1)' : 'scale(.92)', opacity: shown && status === 'ready' ? 1 : 0 }} />
             {status !== 'ready' && (
                 <div role="status" className="absolute inset-0 grid place-items-center font-mono text-xs tracking-[.08em] text-soft">
@@ -38,9 +38,9 @@ export default function Gallery() {
     const timer = useRef<number>(0);
     const isOpen = open !== null;
 
-    const openAt = (e: number) => {
+    const openAt = (e: number, p: number) => {
         clearTimeout(timer.current);
-        setOpen({ e, p: 0 });
+        setOpen({ e, p });
     };
 
     const close = useCallback(() => {
@@ -92,24 +92,23 @@ export default function Gallery() {
             {events.length === 0 ? (
                 <p className="border-t border-line py-[6vh] font-mono text-sm tracking-[.08em] text-muted">No Photos To Show!</p>
             ) : (
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
+                <div className="flex flex-col gap-[6vh]">
                     {events.map((g, i) => (
-                        <figure key={g.event + g.date} className="group m-0 flex flex-col gap-3">
-                            <button type="button" onClick={() => openAt(i)} aria-haspopup="dialog"
-                                aria-label={`${g.event}, ${g.photos.length} ${g.photos.length === 1 ? 'photo' : 'photos'}`}
-                                className="relative block cursor-zoom-in overflow-hidden rounded-md border border-line p-0">
-                                <img src={g.photos[0].src} alt={g.photos[0].alt} width={800} height={600} loading="lazy" decoding="async"
-                                    className="aspect-4/3 w-full object-cover transition-transform duration-700 ease-out-soft group-hover:scale-105" />
-                                {g.photos.length > 1 && (
-                                    <span className="absolute bottom-3 left-3 rounded-full bg-ink/80 px-3 py-1 font-mono text-[11px] tracking-widest text-white">
-                                        {g.photos.length} PHOTOS
-                                    </span>
-                                )}
-                            </button>
-                            <figcaption className="flex items-baseline justify-between gap-4 font-mono text-xs tracking-[.08em]">
+                        <div key={g.event + g.date}>
+                            <div className="mb-3 flex items-baseline justify-between gap-4 font-mono text-xs tracking-[.08em]">
                                 <span>{g.event}</span><span className="text-muted">{g.date}</span>
-                            </figcaption>
-                        </figure>
+                            </div>
+                            <div className="grid auto-cols-[min(24rem,72vw)] grid-flow-col snap-x gap-4 overflow-x-auto pb-2 md:auto-cols-auto md:grid-flow-row md:grid-cols-2 md:overflow-visible lg:grid-cols-3 xl:grid-cols-4">
+                                {g.photos.map((ph, j) => (
+                                    <button key={ph.src + j} type="button" onClick={() => openAt(i, j)} aria-haspopup="dialog"
+                                        aria-label={`${g.event} — ${ph.alt}`}
+                                        className="group relative block cursor-zoom-in snap-start overflow-hidden rounded-md border border-line p-0">
+                                        <img src={ph.src} alt={ph.alt} width={800} height={600} loading="lazy" decoding="async"
+                                            className="aspect-4/3 w-full object-cover transition-transform duration-700 ease-out-soft group-hover:scale-105" />
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                     ))}
                 </div>
             )}
@@ -119,11 +118,11 @@ export default function Gallery() {
                     className="fixed inset-0 z-60 flex flex-col items-center justify-center gap-4 bg-ink/90 p-[4vw] backdrop-blur-sm transition-opacity duration-400 motion-reduce:transition-none"
                     style={{ opacity: shown ? 1 : 0 }}>
                     <button ref={closeBtn} type="button" onClick={close} aria-label="Close"
-                        className="absolute right-6 top-6 font-mono text-xs tracking-[.08em] text-white hover:text-lilac">
+                        className="absolute right-6 top-6 animate-lb-pop font-mono text-xs tracking-[.08em] text-white hover:text-lilac motion-reduce:animate-none">
                         CLOSE
                     </button>
                     <LightboxImage key={photo.src} src={photo.src} alt={photo.alt} shown={shown} />
-                    <div className="absolute bottom-8 flex items-center gap-6 font-mono text-xs tracking-[.08em] text-soft" onClick={(e) => e.stopPropagation()}>
+                    <div className="absolute bottom-8 flex animate-lb-rise items-center gap-6 font-mono text-xs tracking-[.08em] text-soft motion-reduce:animate-none" onClick={(e) => e.stopPropagation()}>
                         {multi && <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="px-2 py-1 text-white hover:text-lilac">←</button>}
                         <span>
                             {photo.alt} <span className="text-muted">— {ev.date}</span>

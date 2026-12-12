@@ -13,6 +13,18 @@
   --font-serif: "Instrument Serif", Georgia, serif;
   --ease-out-soft: cubic-bezier(.2, .8, .2, 1);
   --ease-in-out-strong: cubic-bezier(.77, 0, .18, 1);
+
+  --animate-lb-pop: lb-pop .45s var(--ease-out-soft) backwards;
+  --animate-lb-rise: lb-rise .4s var(--ease-out-soft) .08s backwards;
+
+  @keyframes lb-pop {
+    from { opacity: 0; transform: scale(.94); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes lb-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 
 @layer base {

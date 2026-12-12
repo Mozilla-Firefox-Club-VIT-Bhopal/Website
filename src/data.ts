@@ -33,11 +33,33 @@ export const events: ClubEvent[] = [
 
 // Add Images Here In This Example Format To Show Images
 export const gallery: GalleryEvent[] = [
+  {
+    event: "", date: "",
+    photos: [
+      { src: '/gallery/PXL_20260226_104915077.MP.jpg.jpeg', alt: '' },
+      { src: '/gallery/20240509_100232.jpg.jpeg', alt: '' },
+      { src: '/gallery/20240509_102318.jpg.jpeg', alt: '' },
+      { src: '/gallery/20240509_105304.jpg.jpeg', alt: '' },
+      { src: '/gallery/20240509_105330.jpg.jpeg', alt: '' },
+      { src: '/gallery/20240509_112835.jpg.jpeg', alt: '' },
+      { src: '/gallery/20240509_112903.jpg.jpeg', alt: '' },
+      { src: '/gallery/20240509_113737.jpg.jpeg', alt: '' },
+      { src: '/gallery/20240509_114456.jpg.jpeg', alt: '' },
+      { src: '/gallery/20240510_140137.jpg.jpeg', alt: '' },
+      { src: '/gallery/20240812_145937.jpg.jpeg', alt: '' },
+      { src: '/gallery/20250220_122614.jpg.jpeg', alt: '' },
+      { src: '/gallery/20250220_122630.jpg.jpeg', alt: '' },
+      // { src: '/gallery/IMG_1534.HEIC', alt: '' },
+      { src: '/gallery/IMG_3621.JPG.jpeg', alt: '' },
+      { src: '/gallery/IMG_7064.JPG.jpeg', alt: '' },
+      { src: '/gallery/PXL_20260226_105426606.jpg.jpeg', alt: '' },
+    ],
+  }
   // {
   //   event: 'Hackathon', date: '2025',
   //   photos: [
-  //     { src: '/gallery/img1.png', alt: 'test1' },
-  //     { src: '/gallery/img2.png', alt: 'test2' },
+      // { src: '/gallery/img1.png', alt: 'test1' },
+      // { src: '/gallery/img2.png', alt: 'test2' },
   //   ],
   // },
   // {
