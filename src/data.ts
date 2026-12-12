@@ -3,6 +3,13 @@ export interface ClubEvent { n: string; title: string; kind: string; date: strin
 export interface Person { name: string; role: string; teamName?: string; members?: string[] }
 export interface Social { label: string; handle: string; href: string }
 export interface ContactInfo { email: string; socials: Social[]; address: string[] }
+export interface GalleryPhoto {
+  src: string;
+  alt: string;
+  preview?: string;
+  previewSmall?: string;
+}
+export interface GalleryEvent { event: string; date: string; photos: GalleryPhoto[] }
 
 export const introFrames: IntroFrame[] = ([
   ['Code', '01 — PATCHES TO FIREFOX', 250],
@@ -27,6 +34,53 @@ export const events: ClubEvent[] = [
   { n: '03', title: 'Firefox in Hindi', kind: 'L10N SPRINT', date: '2026-11-05', hue: 330 },
   { n: '04', title: 'Privacy by design', kind: 'TALK', date: '2026-11-13', hue: 220 },
   { n: '05', title: 'Your first patch', kind: 'MENTORING', date: '2026-11-20', hue: 310 },
+];
+
+// Add an event photo with a full image and optional smaller carousel previews.
+const galleryPhoto = (name: string, alt = ''): GalleryPhoto => {
+  return {
+    src: '/gallery/' + name + '.jpeg',
+    alt,
+    previewSmall: '/gallery/previews/' + name + '-480.webp',
+    preview: '/gallery/previews/' + name + '-840.webp',
+  };
+};
+export const gallery: GalleryEvent[] = [
+  {
+    event: "", date: "",
+    photos: [
+      galleryPhoto('PXL_20260226_104915077'),
+      galleryPhoto('20240509_100232'),
+      galleryPhoto('20240509_102318'),
+      galleryPhoto('20240509_105304'),
+      galleryPhoto('20240509_105330'),
+      galleryPhoto('20240509_112835'),
+      galleryPhoto('20240509_112903'),
+      galleryPhoto('20240509_113737'),
+      galleryPhoto('20240509_114456'),
+      galleryPhoto('20240510_140137'),
+      galleryPhoto('20240812_145937'),
+      galleryPhoto('20250220_122614'),
+      galleryPhoto('20250220_122630'),
+      // { src: '/gallery/IMG_1534.HEIC', alt: '' },
+      galleryPhoto('IMG_3621'),
+      galleryPhoto('IMG_7064'),
+      galleryPhoto('PXL_20260226_105426606'),
+    ],
+  }
+  // {
+  //   event: 'Hackathon', date: '2025',
+  //   photos: [
+      // { src: '/gallery/img1.png', alt: 'test1' },
+      // { src: '/gallery/img2.png', alt: 'test2' },
+  //   ],
+  // },
+  // {
+  //   event: 'Workshop', date: '2025',
+  //   photos: [
+  //     { src: '/gallery/img3.png', alt: 'test3' },
+  //   ],
+  // },
 ];
 
 export const marqueeWords: string[] = ['Learn', 'Build', 'Ship', 'Hack', 'Translate', 'Test', 'Belong'];
