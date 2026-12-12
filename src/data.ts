@@ -31,19 +31,64 @@ export const events: ClubEvent[] = [
 
 export const marqueeWords: string[] = ['Learn', 'Build', 'Ship', 'Hack', 'Translate', 'Test', 'Belong'];
 
-const placeholders = (count: number): string[] => Array.from({ length: count }, (_, i) => 'Member ' + String(i + 1).padStart(2, '0'));
-
-// Replace placeholder members with real names: members: ['Name', 'Name', ...]
 export const team: Person[] = [
   { name: 'Heeral Jiwnani', role: 'PRESIDENT' },
   { name: 'Vatsal Mahajan', role: 'VICE PRESIDENT' },
   { name: 'Deepti Singh', role: 'GENERAL SECRETARY' },
-  { name: 'Prem Patro', role: 'TECHNICAL LEAD', teamName: 'TECHNICAL TEAM', members: placeholders(6) },
-  { name: 'Aishwarya Masetty', role: 'EVENT LEAD', teamName: 'EVENTS TEAM', members: placeholders(5) },
-  { name: 'Bhumika Gupta', role: 'PR LEAD', teamName: 'PR TEAM', members: placeholders(4) },
-  { name: 'Vaishnavi Tiwary', role: 'CREATIVE LEAD', teamName: 'CREATIVE TEAM', members: placeholders(5) },
-  { name: 'Ashwin Pillai', role: 'MEDIA LEAD', teamName: 'MEDIA TEAM', members: placeholders(4) },
-  { name: 'Kevin George', role: 'CONTENT LEAD', teamName: 'CONTENT TEAM', members: placeholders(4) },
+  {
+    name: 'Prem Patro', role: 'TECHNICAL LEAD', teamName: 'TECHNICAL TEAM',
+    members: [
+      'Swastik Kaurav',
+      'Gandem Venkata Sai Prathik',
+      'Chaitanya Mehta',
+      'Siddhi Agrawal',
+      'Vartika Tomar',
+      'Manan Aasi',
+      'Vishal Soni',
+      'Padma Tripathi',
+    ],
+  },
+  {
+    name: 'Aishwarya Masetty', role: 'EVENT LEAD', teamName: 'EVENTS TEAM',
+    members: [
+      'Aryak S Kayanat',
+      'Abhinav K Manoj',
+      'Aarush Sudheer',
+      'Ayan Maiti',
+      'Bhanu Varma U',
+      'Nityam',
+      'Mitul Khanna',
+      'Swarit Singh',
+      'Snehal Yadav',
+    ],
+  },
+  // TODO: PR team names not collected yet
+  { name: 'Bhumika Gupta', role: 'PR LEAD', teamName: 'PR TEAM', members: [] },
+  {
+    name: 'Vaishnavi Tiwary', role: 'CREATIVE LEAD', teamName: 'CREATIVE TEAM',
+    members: [
+      'Deepanshu Suthar',
+      'Anjali Kumari',
+      'Bharti',
+      'Shivam Varu',
+      'Anjali Patni',
+    ],
+  },
+  {
+    name: 'Ashwin Pillai', role: 'MEDIA LEAD', teamName: 'MEDIA TEAM',
+    members: [
+      'Aryan Menon',
+      'Niran Krishna AR',
+      'George Koshy',
+    ],
+  },
+  {
+    name: 'Kevin George', role: 'CONTENT LEAD', teamName: 'CONTENT TEAM',
+    members: [
+      'Pranjal',
+      'Kaavya',
+    ],
+  },
 ];
 
 export const contact: ContactInfo = {
