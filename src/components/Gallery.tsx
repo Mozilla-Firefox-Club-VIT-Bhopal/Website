@@ -1,138 +1,94 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { gallery } from '../data.ts';
+import GalleryCarousel from './GalleryCarousel.tsx';
+import './Gallery.css';
 
-const DURATION = 400;
-const events = gallery.filter((g) => g.photos.length > 0);
+const events = gallery.filter((event) => event.photos.length > 0);
 
-interface Open { e: number; p: number }
-
-function LightboxImage({ src, alt, shown }: { src: string; alt: string; shown: boolean }) {
+function LightboxImage({ src, alt }: { src: string; alt: string }) {
     const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-
-    const ref = useCallback((img: HTMLImageElement | null) => {
-        if (img && img.complete && img.naturalWidth > 0) setStatus('ready');
+    const checkCachedImage = useCallback((img: HTMLImageElement | null) => {
+        if (img?.complete) setStatus(img.naturalWidth > 0 ? 'ready' : 'error');
     }, []);
 
     return (
-        <div className="relative max-w-full" onClick={(e) => e.stopPropagation()}>
-            <img ref={ref} src={src} alt={alt} width={1280} height={960}
+        <div className="relative flex min-h-24 min-w-48 items-center justify-center">
+            <img ref={checkCachedImage} src={src} alt={alt} decoding="async"
                 onLoad={() => setStatus('ready')} onError={() => setStatus('error')}
-                className="max-h-[75vh] max-w-full animate-lb-pop rounded-md object-contain transition-[transform,opacity] duration-400 ease-out-soft motion-reduce:animate-none motion-reduce:transition-none"
-                style={{ transform: shown ? 'scale(1)' : 'scale(.92)', opacity: shown && status === 'ready' ? 1 : 0 }} />
+                className="max-h-[72dvh] max-w-[92vw] rounded-md object-contain motion-safe:animate-lb-pop"
+                style={{ visibility: status === 'ready' ? 'visible' : 'hidden' }} />
             {status !== 'ready' && (
-                <div role="status" className="absolute inset-0 grid place-items-center font-mono text-xs tracking-[.08em] text-soft">
-                    {status === 'loading'
-                        ? <><span className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-lilac motion-reduce:animate-none" /><span className="sr-only">Loading photo</span></>
-                        : <span>COULD NOT LOAD PHOTO</span>}
+                <div role="status" className="absolute inset-0 grid place-items-center font-mono text-xs text-soft">
+                    {status === 'loading' ? 'Loading photo…' : 'Could not load photo'}
                 </div>
             )}
         </div>
     );
 }
 
+function Lightbox({
+    eventIndex,
+    firstPhoto,
+    onClose,
+}: {
+    eventIndex: number;
+    firstPhoto: number;
+    onClose: () => void;
+}) {
+    const dialog = useRef<HTMLDialogElement>(null);
+    const [index, setIndex] = useState(firstPhoto);
+    const event = events[eventIndex];
+    const count = event.photos.length;
+    const photo = event.photos[index];
+    const step = (direction: number) => setIndex((current) => (current + direction + count) % count);
+
+    useEffect(() => {
+        dialog.current?.showModal();
+    }, []);
+
+    return createPortal(
+        <dialog ref={dialog} className="gallery-lightbox" aria-label={event.event || 'Gallery photo'}
+            onClose={onClose}
+            onKeyDown={(e) => {
+                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                e.preventDefault();
+                step(e.key === 'ArrowRight' ? 1 : -1);
+            }}>
+            <div className="flex h-full w-full flex-col items-center justify-center gap-4 p-[4vw]"
+                onClick={(e) => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
+                <button type="button" autoFocus onClick={() => dialog.current?.close()} aria-label="Close photo"
+                    className="gallery-arrow absolute top-4 right-4 text-xl">×</button>
+                <LightboxImage key={index} src={photo.src} alt={photo.alt || `Event photo ${index + 1}`} />
+                <div className="flex max-w-full items-center gap-4 font-mono text-xs text-soft">
+                    {count > 1 && <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="gallery-arrow shrink-0">←</button>}
+                    <p aria-live="polite" aria-atomic="true" className="text-center">
+                        {photo.alt && <span className="block">{photo.alt}</span>}
+                        <span className="sr-only">Photo </span>{index + 1} / {count}
+                        {event.date && <span className="block text-muted">{event.date}</span>}
+                    </p>
+                    {count > 1 && <button type="button" onClick={() => step(1)} aria-label="Next photo" className="gallery-arrow shrink-0">→</button>}
+                </div>
+            </div>
+        </dialog>,
+        document.body,
+    );
+}
+
 export default function Gallery() {
-    const [open, setOpen] = useState<Open | null>(null);
-    const [shown, setShown] = useState(false);
-    const closeBtn = useRef<HTMLButtonElement>(null);
-    const timer = useRef<number>(0);
-    const isOpen = open !== null;
-
-    const openAt = (e: number, p: number) => {
-        clearTimeout(timer.current);
-        setOpen({ e, p });
-    };
-
-    const close = useCallback(() => {
-        setShown(false);
-        timer.current = window.setTimeout(() => setOpen(null), DURATION); // unmount after it ends
-    }, []);
-
-    const step = useCallback((dir: 1 | -1) => {
-        setOpen((o) => {
-            if (!o) return o;
-            const n = events[o.e].photos.length;
-            return { e: o.e, p: (o.p + dir + n) % n };
-        });
-    }, []);
-
-    useEffect(() => {
-        if (!isOpen) return;
-        const id = requestAnimationFrame(() => setShown(true));
-        return () => cancelAnimationFrame(id);
-    }, [isOpen]);
-
-    useEffect(() => {
-        if (!isOpen) return;
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') close();
-            if (e.key === 'ArrowRight') step(1);
-            if (e.key === 'ArrowLeft') step(-1);
-        };
-        window.addEventListener('keydown', onKey);
-        closeBtn.current?.focus();
-        return () => window.removeEventListener('keydown', onKey);
-    }, [isOpen, close, step]);
-
-    useEffect(() => {
-        if (!open) return;
-        const list = events[open.e].photos;
-        [1, -1].forEach((d) => { new Image().src = list[(open.p + d + list.length) % list.length].src; });
-    }, [open]);
-
-    const ev = open ? events[open.e] : null;
-    const photo = ev && open ? ev.photos[open.p] : null;
-    const multi = !!ev && ev.photos.length > 1;
+    const [open, setOpen] = useState<{ event: number; photo: number } | null>(null);
 
     return (
-        <section id="gallery" className="px-[4vw] pb-[14vh] pt-[10vh]">
-            <div className="mb-[4vh] flex items-baseline justify-between font-mono text-xs tracking-[.08em] text-muted">
-                <span>(04) — GALLERY</span><span className="hidden md:inline">PAST EVENTS</span>
-            </div>
-            {events.length === 0 ? (
-                <p className="border-t border-line py-[6vh] font-mono text-sm tracking-[.08em] text-muted">No Photos To Show!</p>
-            ) : (
-                <div className="flex flex-col gap-[6vh]">
-                    {events.map((g, i) => (
-                        <div key={g.event + g.date}>
-                            <div className="mb-3 flex items-baseline justify-between gap-4 font-mono text-xs tracking-[.08em]">
-                                <span>{g.event}</span><span className="text-muted">{g.date}</span>
-                            </div>
-                            <div className="grid auto-cols-[min(24rem,72vw)] grid-flow-col snap-x gap-4 overflow-x-auto pb-2 md:auto-cols-auto md:grid-flow-row md:grid-cols-2 md:overflow-visible lg:grid-cols-3 xl:grid-cols-4">
-                                {g.photos.map((ph, j) => (
-                                    <button key={ph.src + j} type="button" onClick={() => openAt(i, j)} aria-haspopup="dialog"
-                                        aria-label={`${g.event} — ${ph.alt}`}
-                                        className="group relative block cursor-zoom-in snap-start overflow-hidden rounded-md border border-line p-0">
-                                        <img src={ph.src} alt={ph.alt} width={800} height={600} loading="lazy" decoding="async"
-                                            className="aspect-4/3 w-full object-cover transition-transform duration-700 ease-out-soft group-hover:scale-105" />
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
+        <section id="gallery" aria-labelledby="gallery-heading" className="px-[4vw] pb-[14vh] pt-[10vh]">
+            <h2 id="gallery-heading" className="mb-5 font-mono text-xs tracking-wider text-muted">GALLERY</h2>
+            {events.length === 0
+                ? <p className="border-t border-line py-[6vh] font-mono text-sm text-muted">No photos to show.</p>
+                : <div className="flex flex-col gap-[8vh]">
+                    {events.map((event, index) => (
+                        <GalleryCarousel key={index} event={event} onOpen={(photo) => setOpen({ event: index, photo })} />
                     ))}
-                </div>
-            )}
-            {ev && photo && open && createPortal(
-                <div role="dialog" aria-modal="true" aria-label={ev.event}
-                    onClick={close}
-                    className="fixed inset-0 z-60 flex flex-col items-center justify-center gap-4 bg-ink/90 p-[4vw] backdrop-blur-sm transition-opacity duration-400 motion-reduce:transition-none"
-                    style={{ opacity: shown ? 1 : 0 }}>
-                    <button ref={closeBtn} type="button" onClick={close} aria-label="Close"
-                        className="absolute right-6 top-6 animate-lb-pop font-mono text-xs tracking-[.08em] text-white hover:text-lilac motion-reduce:animate-none">
-                        CLOSE
-                    </button>
-                    <LightboxImage key={photo.src} src={photo.src} alt={photo.alt} shown={shown} />
-                    <div className="absolute bottom-8 flex animate-lb-rise items-center gap-6 font-mono text-xs tracking-[.08em] text-soft motion-reduce:animate-none" onClick={(e) => e.stopPropagation()}>
-                        {multi && <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="px-2 py-1 text-white hover:text-lilac">←</button>}
-                        <span>
-                            {photo.alt} <span className="text-muted">— {ev.date}</span>
-                            {multi && <span className="text-muted"> · {open.p + 1} / {ev.photos.length}</span>}
-                        </span>
-                        {multi && <button type="button" onClick={() => step(1)} aria-label="Next photo" className="px-2 py-1 text-white hover:text-lilac">→</button>}
-                    </div>
-                </div>,
-                document.body,
-            )}
+                </div>}
+            {open && <Lightbox eventIndex={open.event} firstPhoto={open.photo} onClose={() => setOpen(null)} />}
         </section>
     );
 }

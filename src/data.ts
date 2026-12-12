@@ -3,7 +3,12 @@ export interface ClubEvent { n: string; title: string; kind: string; date: strin
 export interface Person { name: string; role: string; teamName?: string; members?: string[] }
 export interface Social { label: string; handle: string; href: string }
 export interface ContactInfo { email: string; socials: Social[]; address: string[] }
-export interface GalleryPhoto { src: string; alt: string }
+export interface GalleryPhoto {
+  src: string;
+  alt: string;
+  preview?: string;
+  previewSmall?: string;
+}
 export interface GalleryEvent { event: string; date: string; photos: GalleryPhoto[] }
 
 export const introFrames: IntroFrame[] = ([
@@ -31,28 +36,36 @@ export const events: ClubEvent[] = [
   { n: '05', title: 'Your first patch', kind: 'MENTORING', date: '2026-11-20', hue: 310 },
 ];
 
-// Add Images Here In This Example Format To Show Images
+// Add an event photo with a full image and optional smaller carousel previews.
+const galleryPhoto = (name: string, alt = ''): GalleryPhoto => {
+  return {
+    src: '/gallery/' + name + '.jpeg',
+    alt,
+    previewSmall: '/gallery/previews/' + name + '-480.webp',
+    preview: '/gallery/previews/' + name + '-840.webp',
+  };
+};
 export const gallery: GalleryEvent[] = [
   {
     event: "", date: "",
     photos: [
-      { src: '/gallery/PXL_20260226_104915077.MP.jpg.jpeg', alt: '' },
-      { src: '/gallery/20240509_100232.jpg.jpeg', alt: '' },
-      { src: '/gallery/20240509_102318.jpg.jpeg', alt: '' },
-      { src: '/gallery/20240509_105304.jpg.jpeg', alt: '' },
-      { src: '/gallery/20240509_105330.jpg.jpeg', alt: '' },
-      { src: '/gallery/20240509_112835.jpg.jpeg', alt: '' },
-      { src: '/gallery/20240509_112903.jpg.jpeg', alt: '' },
-      { src: '/gallery/20240509_113737.jpg.jpeg', alt: '' },
-      { src: '/gallery/20240509_114456.jpg.jpeg', alt: '' },
-      { src: '/gallery/20240510_140137.jpg.jpeg', alt: '' },
-      { src: '/gallery/20240812_145937.jpg.jpeg', alt: '' },
-      { src: '/gallery/20250220_122614.jpg.jpeg', alt: '' },
-      { src: '/gallery/20250220_122630.jpg.jpeg', alt: '' },
+      galleryPhoto('PXL_20260226_104915077'),
+      galleryPhoto('20240509_100232'),
+      galleryPhoto('20240509_102318'),
+      galleryPhoto('20240509_105304'),
+      galleryPhoto('20240509_105330'),
+      galleryPhoto('20240509_112835'),
+      galleryPhoto('20240509_112903'),
+      galleryPhoto('20240509_113737'),
+      galleryPhoto('20240509_114456'),
+      galleryPhoto('20240510_140137'),
+      galleryPhoto('20240812_145937'),
+      galleryPhoto('20250220_122614'),
+      galleryPhoto('20250220_122630'),
       // { src: '/gallery/IMG_1534.HEIC', alt: '' },
-      { src: '/gallery/IMG_3621.JPG.jpeg', alt: '' },
-      { src: '/gallery/IMG_7064.JPG.jpeg', alt: '' },
-      { src: '/gallery/PXL_20260226_105426606.jpg.jpeg', alt: '' },
+      galleryPhoto('IMG_3621'),
+      galleryPhoto('IMG_7064'),
+      galleryPhoto('PXL_20260226_105426606'),
     ],
   }
   // {
