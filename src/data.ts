@@ -99,4 +99,4 @@ export const contact: ContactInfo = {
     { label: 'GitHub', handle: 'firefoxclub-vitb', href: 'https://github.com/Mozilla-Firefox-Club-VIT-Bhopal' },
   ],
   address: ['VIT Bhopal University', 'Kothrikalan, Sehore', 'Madhya Pradesh 466114'],
-};``
+};
